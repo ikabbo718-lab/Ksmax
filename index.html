@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14121f">
+  <meta name="description" content="Offline music player: gaan shunun, download o backup korun.">
+  <link rel="icon" href="icon.svg">
   <title>Sur Player</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
@@ -17,7 +19,7 @@
   <main>
     <div class="tools">
       <input id="search" type="search" placeholder="Gaan khujun..." aria-label="Search">
-      <label class="btn">+ Gaan add
+      <label class="btn main">+ Gaan add
         <input id="files" type="file" accept="audio/*" multiple hidden>
       </label>
     </div>
@@ -25,7 +27,12 @@
       <button class="tab active" data-tab="all">Shob</button>
       <button class="tab" data-tab="fav">Favorite</button>
       <button class="tab" data-tab="online">Online</button>
+      <button class="tab" data-tab="server">Server</button>
     </nav>
+    <div class="tools">
+      <button id="backup">Backup save</button>
+      <label class="btn">Backup restore<input id="restore" type="file" accept=".surbak" hidden></label>
+    </div>
     <p id="status" role="status"></p>
     <ul id="list"></ul>
   </main>
@@ -48,6 +55,8 @@
   </footer>
 
   <audio id="audio" preload="metadata"></audio>
+  <script src="meta.js"></script>
   <script src="script.js"></script>
+  <script src="extra.js"></script>
 </body>
 </html>

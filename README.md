@@ -48,4 +48,8 @@ Shudhu standard library, kichu install lage na. Server shudhu ei computer-e (`12
 ## Simabaddhota
 - Online gaan shudhu Jamendo theke (devportal.jamendo.com-er free Client ID lage). Download shudhu artist allow korle.
 - Phone-e install/offline-er jonno HTTPS hosting (jemon GitHub Pages) lagbe.
-- Manifest-e icon nei, tai kichu browser "Install" option dekhabe na.
+
+## Notun feature
+- Server tab: `music/` folder-er gaan (`python3 server.py` ba `php -S localhost:8000`).
+- HTTPS: `bash start.sh 8443 https` (self-signed, browser warning dibe). Phone-e install-er jonno asol HTTPS hosting lagbe.
+- Metadata: MP3 ID3 title, artist, cover. Memory: last gaan o settings. Backup: `.surbak` file.

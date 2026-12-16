@@ -2,7 +2,8 @@
 const $ = (id) => document.getElementById(id);
 const audio = $('audio');
 
-let db, songs = [], tab = 'all', currentId = null, shuffle = false, url = null, online = [], timer;
+let db, songs = [], tab = 'all', currentId = null, shuffle = false, url = null, online = [], library = [], timer;
+const covers = new Map();
 
 // ---------- IndexedDB: gaan browser-e save thake ----------
 function openDB() {
@@ -26,6 +27,7 @@ function store(mode, action) {
 // ---------- List ----------
 function visible() {
   if (tab === 'online') return online;
+  if (tab === 'server') return library.filter((s) => s.name.toLowerCase().includes($('search').value.trim().toLowerCase()));
   const q = $('search').value.trim().toLowerCase();
   return songs.filter((s) => (tab === 'all' || s.fav) && s.name.toLowerCase().includes(q));
 }
@@ -45,7 +47,14 @@ function render() {
     const li = document.createElement('li');
     if (song.id === currentId) li.className = 'playing';
     li.append(button(song.name, `Play ${song.name}`, () => play(song.id), 'name'));
-    if (tab === 'online') {
+    if (song.cover) {
+      if (!covers.has(song.id)) covers.set(song.id, URL.createObjectURL(song.cover));
+      const img = document.createElement('img');
+      img.src = covers.get(song.id);
+      img.alt = '';
+      li.firstChild.prepend(img);
+    }
+    if (tab === 'online' || tab === 'server') {
       if (song.downloadUrl) li.append(button('⬇', `Download ${song.name}`, () => download(song)));
       return li;
     }
@@ -62,9 +71,10 @@ function render() {
 async function addFiles(files) {
   try {
     for (const file of files) {
-      const name = file.name.replace(/\.[^.]+$/, '');
+      const tags = await readTags(file);
+      const name = tags.title ? [tags.title, tags.artist].filter(Boolean).join(' - ') : file.name.replace(/\.[^.]+$/, '');
       if (songs.some((s) => s.name === name && s.blob.size === file.size)) continue;
-      const song = { name: file.name.replace(/\.[^.]+$/, ''), blob: file, fav: false };
+      const song = { ...tags, name, blob: file, fav: false };
       song.id = await store('readwrite', (s) => s.add(song));
       songs.push(song);
     }
@@ -152,7 +162,8 @@ async function download(song) {
   try {
     const res = await fetch(song.downloadUrl);
     if (!res.ok) throw new Error(res.status);
-    const item = { name: song.name, blob: await res.blob(), fav: false };
+    const blob = await res.blob();
+    const item = { ...(await readTags(blob)), name: song.name, blob, fav: false };
     item.id = await store('readwrite', (s) => s.add(item));
     songs.push(item);
     $('status').textContent = 'Download shesh. "Shob" tab-e dekhun.';
@@ -174,7 +185,7 @@ function saveFile(song) {
 
 // ---------- Playback ----------
 function play(id) {
-  const song = songs.find((s) => s.id === id) || online.find((s) => s.id === id);
+  const song = songs.find((s) => s.id === id) || online.find((s) => s.id === id) || library.find((s) => s.id === id);
   if (!song) return;
   if (url) URL.revokeObjectURL(url);
   url = song.blob ? URL.createObjectURL(song.blob) : null;
@@ -236,6 +247,7 @@ document.querySelectorAll('.tab').forEach((t) => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
     render();
     if (tab === 'online') searchOnline();
+    if (tab === 'server') loadServer();
   };
 });
 
@@ -259,5 +271,5 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.cl
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
 
 openDB()
-  .then(async (opened) => { db = opened; songs = await store('readonly', (s) => s.getAll()); render(); })
+  .then(async (opened) => { db = opened; songs = await store('readonly', (s) => s.getAll()); render(); restoreMemory(); })
   .catch(() => { $('status').textContent = 'Browser storage khola jacche na.'; });
