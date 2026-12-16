@@ -1,0 +1,54 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build site
+        run: |
+          SRC=.
+          [ -f index.html ] || SRC=sur-player
+          test -f "$SRC/index.html" || { echo "index.html paoa jayni"; exit 1; }
+          mkdir -p _site/music
+          cp "$SRC"/{index.html,style.css,script.js,meta.js,extra.js,sw.js,manifest.json,icon.svg} _site/
+          cp -r "$SRC"/music/. _site/music/ 2>/dev/null || true
+          # Pages-e PHP/Python chole na, tai gaan-er list age thekei banano hoy
+          python3 - <<'PY'
+          import json, pathlib, urllib.parse
+          ext = {".mp3", ".m4a", ".ogg", ".wav", ".flac"}
+          songs = [{"file": f.name, "name": f.stem, "url": "music/" + urllib.parse.quote(f.name)}
+                   for f in sorted(pathlib.Path("_site/music").iterdir()) if f.suffix.lower() in ext]
+          pathlib.Path("_site/api.php").write_text(json.dumps(songs))
+          PY
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
