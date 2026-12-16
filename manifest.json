@@ -1,0 +1,8 @@
+{
+  "name": "Sur Player",
+  "short_name": "Sur",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14121f",
+  "theme_color": "#14121f"
+}

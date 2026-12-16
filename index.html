@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14121f">
+  <title>Sur Player</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <header>
+    <h1>Sur Player</h1>
+    <button id="theme" aria-label="Theme bodlan">◐</button>
+  </header>
+
+  <main>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Gaan khujun..." aria-label="Search">
+      <label class="btn">+ Gaan add
+        <input id="files" type="file" accept="audio/*" multiple hidden>
+      </label>
+    </div>
+    <nav>
+      <button class="tab active" data-tab="all">Shob</button>
+      <button class="tab" data-tab="fav">Favorite</button>
+      <button class="tab" data-tab="online">Online</button>
+    </nav>
+    <p id="status" role="status"></p>
+    <ul id="list"></ul>
+  </main>
+
+  <footer>
+    <div id="now">Kono gaan bajche na</div>
+    <div class="seek">
+      <span id="cur">0:00</span>
+      <input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+      <span id="dur">0:00</span>
+    </div>
+    <div class="controls">
+      <button id="shuffle" aria-label="Shuffle" aria-pressed="false">🔀</button>
+      <button id="prev" aria-label="Ager gaan">⏮</button>
+      <button id="play" aria-label="Play ba pause">▶</button>
+      <button id="next" aria-label="Porer gaan">⏭</button>
+      <button id="repeat" aria-label="Ek gaan repeat" aria-pressed="false">🔁</button>
+    </div>
+    <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+  </footer>
+
+  <audio id="audio" preload="metadata"></audio>
+  <script src="script.js"></script>
+</body>
+</html>
